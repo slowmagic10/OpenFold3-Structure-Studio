@@ -19,21 +19,23 @@ This lightweight demo for a locally deployed OpenFold 3 service provides:
 ## Quick start
 
 ```bash
-cd "/Users/nick/Documents/ChatGPT/bootcamp demo"
+cd /path/to/openfold-demo
 python3 app.py
 ```
 
-Open <http://127.0.0.1:8080>. The UI defaults to Chinese. Click `English` in the top-right language switcher, or open `?lang=en` directly:
+Open <http://localhost:8080>. The UI defaults to Chinese. Click `English` in the top-right language switcher, or open `?lang=en` directly:
 
 ```text
-http://127.0.0.1:8080/?variant=A&lang=en
+http://localhost:8080/?variant=A&lang=en
 ```
 
 The default prediction endpoint is:
 
 ```text
-https://openfold-runai-test.runai-inference.runai.cm.cluster/biology/openfold/openfold3/predict
+https://your-openfold-host/biology/openfold/openfold3/predict
 ```
+
+The host above is a redacted placeholder, not a real service address. Set the actual endpoint through `OPENFOLD_URL` and keep internal hostnames and personal environment details out of source files and documentation.
 
 If port 8080 is busy:
 
@@ -41,7 +43,7 @@ If port 8080 is busy:
 DEMO_PORT=8081 python3 app.py
 ```
 
-Open <http://127.0.0.1:8081>.
+Open <http://localhost:8081>.
 
 ## Service readiness
 
@@ -49,7 +51,7 @@ The upstream readiness probe is separate from the local proxy health endpoint:
 
 ```bash
 curl -sS -X GET \
-  "https://openfold-runai-test.runai-inference.runai.cm.cluster/v1/health/ready" \
+  "https://your-openfold-host/v1/health/ready" \
   -H "accept: application/json"
 ```
 
@@ -59,7 +61,7 @@ The service should return a response containing:
 {"object":"health.response","message":"ready","status":"ready"}
 ```
 
-- `GET http://127.0.0.1:8080/api/health` checks the local demo proxy process and configuration.
+- `GET http://localhost:8080/api/health` checks the local demo proxy process and configuration.
 - `GET https://<openfold-host>/v1/health/ready` checks whether upstream OpenFold is ready to receive predictions.
 
 ## Usage
@@ -83,13 +85,13 @@ Settings are read when `app.py` starts:
 | `OPENFOLD_VERIFY_TLS` | `0` | Set to `1` to verify the upstream TLS certificate. |
 | `OPENFOLD_TIMEOUT` | `300` | Upstream prediction timeout in seconds. |
 | `OPENFOLD_MOCK` | `0` | Return a deterministic mock structure without calling OpenFold. |
-| `DEMO_HOST` | `127.0.0.1` | Local bind address. |
+| `DEMO_HOST` | `localhost` | Local bind address. |
 | `DEMO_PORT` | `8080` | Local HTTP port. |
 
 Example:
 
 ```bash
-OPENFOLD_URL="https://openfold-runai-test.runai-inference.runai.cm.cluster/biology/openfold/openfold3/predict" \
+OPENFOLD_URL="https://your-openfold-host/biology/openfold/openfold3/predict" \
 OPENFOLD_VERIFY_TLS=0 \
 OPENFOLD_TIMEOUT=300 \
 python3 app.py
@@ -118,7 +120,7 @@ OPENFOLD_MOCK=1 python3 app.py
 ### `GET /api/health`
 
 ```bash
-curl -sS http://127.0.0.1:8080/api/health
+curl -sS http://localhost:8080/api/health
 ```
 
 Returns local proxy configuration and mock-mode status. It does not replace the upstream `/v1/health/ready` probe.
@@ -129,7 +131,7 @@ The proxy validates the request and forwards it to `OPENFOLD_URL`:
 
 ```bash
 curl -sS -X POST \
-  "http://127.0.0.1:8080/api/predict" \
+  "http://localhost:8080/api/predict" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
@@ -207,4 +209,3 @@ This is a local demo/prototype, not a production gateway:
 ## Reference
 
 [NVIDIA BioNeMo OpenFold 3 request examples](https://docs.nvidia.com/nim/bionemo/openfold3/latest/example-requests.html)
-

@@ -19,21 +19,23 @@
 ## 快速启动
 
 ```bash
-cd "/Users/nick/Documents/ChatGPT/bootcamp demo"
+cd /path/to/openfold-demo
 python3 app.py
 ```
 
-浏览器打开 <http://127.0.0.1:8080>。界面默认显示中文；点击右上角 `English`，或直接访问 `?lang=en` 切换英文，例如：
+浏览器打开 <http://localhost:8080>。界面默认显示中文；点击右上角 `English`，或直接访问 `?lang=en` 切换英文，例如：
 
 ```text
-http://127.0.0.1:8080/?variant=A&lang=en
+http://localhost:8080/?variant=A&lang=en
 ```
 
 默认预测地址：
 
 ```text
-https://openfold-runai-test.runai-inference.runai.cm.cluster/biology/openfold/openfold3/predict
+https://your-openfold-host/biology/openfold/openfold3/predict
 ```
+
+上面的域名是脱敏占位符，不包含实际服务地址。请通过 `OPENFOLD_URL` 环境变量配置真实的 OpenFold 服务，不要把内网域名或个人环境信息写入代码和文档。
 
 如果 8080 端口已被占用：
 
@@ -41,7 +43,7 @@ https://openfold-runai-test.runai-inference.runai.cm.cluster/biology/openfold/op
 DEMO_PORT=8081 python3 app.py
 ```
 
-然后打开 <http://127.0.0.1:8081>。
+然后打开 <http://localhost:8081>。
 
 ## 服务健康检查
 
@@ -49,7 +51,7 @@ DEMO_PORT=8081 python3 app.py
 
 ```bash
 curl -sS -X GET \
-  "https://openfold-runai-test.runai-inference.runai.cm.cluster/v1/health/ready" \
+  "https://your-openfold-host/v1/health/ready" \
   -H "accept: application/json"
 ```
 
@@ -59,7 +61,7 @@ curl -sS -X GET \
 {"object":"health.response","message":"ready","status":"ready"}
 ```
 
-- `GET http://127.0.0.1:8080/api/health`：检查本地演示代理的进程和配置。
+- `GET http://localhost:8080/api/health`：检查本地演示代理的进程和配置。
 - `GET https://<openfold-host>/v1/health/ready`：检查上游 OpenFold 是否已准备好接收请求。
 
 ## 使用流程
@@ -83,13 +85,13 @@ curl -sS -X GET \
 | `OPENFOLD_VERIFY_TLS` | `0` | 设置为 `1` 后校验上游 TLS 证书。默认值适合内部/自签名演示服务。 |
 | `OPENFOLD_TIMEOUT` | `300` | 上游预测超时时间，单位为秒。 |
 | `OPENFOLD_MOCK` | `0` | 设置为 `1` 后返回模拟结构，不调用 OpenFold。 |
-| `DEMO_HOST` | `127.0.0.1` | 本地绑定地址。 |
+| `DEMO_HOST` | `localhost` | 本地绑定地址。 |
 | `DEMO_PORT` | `8080` | 本地 HTTP 端口。 |
 
 显式设置服务地址：
 
 ```bash
-OPENFOLD_URL="https://openfold-runai-test.runai-inference.runai.cm.cluster/biology/openfold/openfold3/predict" \
+OPENFOLD_URL="https://your-openfold-host/biology/openfold/openfold3/predict" \
 OPENFOLD_VERIFY_TLS=0 \
 OPENFOLD_TIMEOUT=300 \
 python3 app.py
@@ -118,7 +120,7 @@ OPENFOLD_MOCK=1 python3 app.py
 ### `GET /api/health`
 
 ```bash
-curl -sS http://127.0.0.1:8080/api/health
+curl -sS http://localhost:8080/api/health
 ```
 
 返回本地代理配置以及是否启用了模拟模式。它不会替代上游的 `/v1/health/ready`。
@@ -129,7 +131,7 @@ curl -sS http://127.0.0.1:8080/api/health
 
 ```bash
 curl -sS -X POST \
-  "http://127.0.0.1:8080/api/predict" \
+  "http://localhost:8080/api/predict" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
@@ -202,4 +204,3 @@ curl -sS -X POST \
 ## 参考资料
 
 [NVIDIA BioNeMo OpenFold 3 请求示例](https://docs.nvidia.com/nim/bionemo/openfold3/latest/example-requests.html)
-

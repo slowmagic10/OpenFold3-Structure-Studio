@@ -25,11 +25,11 @@ from urllib.request import HTTPSHandler, HTTPBasicAuthHandler, ProxyHandler, Req
 ROOT = Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
 DEFAULT_OPENFOLD_URL = (
-    "https://openfold-runai-test.runai-inference.runai.cm.cluster"
+    "https://your-openfold-host"
     "/biology/openfold/openfold3/predict"
 )
 OPENFOLD_URL = os.environ.get("OPENFOLD_URL", DEFAULT_OPENFOLD_URL)
-HOST = os.environ.get("DEMO_HOST", "127.0.0.1")
+HOST = os.environ.get("DEMO_HOST", "localhost")
 PORT = int(os.environ.get("DEMO_PORT", "8080"))
 TIMEOUT = int(os.environ.get("OPENFOLD_TIMEOUT", "300"))
 VERIFY_TLS = os.environ.get("OPENFOLD_VERIFY_TLS", "0").lower() not in {
